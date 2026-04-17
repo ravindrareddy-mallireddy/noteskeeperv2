@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum SharePermission {
+  VIEW
+  EDIT
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String?
+  email           String           @unique
+  username        String?          @unique
+  passwordHash    String?
+  themePreference ThemePreference  @default(SYSTEM)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  notes           Note[]
+  categories      Category[]
+  sharesReceived  SharedNote[]     @relation("ShareRecipient")
+}
+
+model Note {
+  id          String       @id @default(cuid())
+  title       String
+  content     String       @db.Text
+  isArchived  Boolean      @default(false)
+  ownerId     String
+  categoryId  String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category    Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sharedNotes SharedNote[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  color     String?
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  notes     Note[]
+
+  @@unique([ownerId, name])
+}
+
+model SharedNote {
+  id               String          @id @default(cuid())
+  noteId           String
+  sharedWithUserId String
+  permission       SharePermission @default(VIEW)
+  createdAt        DateTime        @default(now())
+  note             Note            @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  sharedWithUser   User            @relation("ShareRecipient", fields: [sharedWithUserId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, sharedWithUserId])
+}
