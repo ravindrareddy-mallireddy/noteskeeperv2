@@ -62,3 +62,4 @@ npm run dev
 4. Implement share-note mutations with permission enforcement.
 5. Add Playwright coverage for auth, notes CRUD, theme persistence, and sharing permissions.
 # noteskeeperv2
+# noteskeeperv2
